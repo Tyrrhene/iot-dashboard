@@ -8,3 +8,9 @@ export const getAllDevices = async (): Promise<Device[]> => {
 export const getDevice = async (id: number): Promise<Device[]> => {
   return deviceRepository.findOne(id);
 };
+
+export const createDevice = async (
+  device: Omit<Device, "id" | "created_at" | "updated_at">,
+): Promise<Device> => {
+  return await deviceRepository.create(device);
+};

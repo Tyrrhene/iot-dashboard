@@ -41,4 +41,55 @@ router.get("/:id", async (req: Request, res: Response) => {
   }
 });
 
+router.post("/", async (req: Request, res: Response) => {
+  try {
+    const { mac_address, name, type, ip_address, location, status } = req.body;
+
+    if (!mac_address || !name || !type || !location) {
+      res
+        .status(400)
+        .json({ message: "mac_address, name, type and location are required" });
+      return;
+    }
+
+    const macRegex = /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/;
+    if (!macRegex.test(mac_address)) {
+      res.status(400).json({ message: "Invalid MAC address format" });
+      return;
+    }
+
+    const validTypes = [
+      "security_camera",
+      "sensor",
+      "pir_detector",
+      "security_light",
+    ];
+    if (!validTypes.includes(type)) {
+      res
+        .status(400)
+        .json({ message: `Type must be one of: ${validTypes.join(", ")}` });
+      return;
+    }
+
+    const device = await deviceService.createDevice({
+      mac_address,
+      name,
+      type,
+      ip_address,
+      location,
+      status,
+    });
+    res.status(201).json({ data: device });
+  } catch (error: any) {
+    if (error.code === "23505") {
+      res
+        .status(409)
+        .json({ message: "A device with this MAC address already exists" });
+      return;
+    }
+    console.log(error);
+    res.status(500).json({ message: "Failed to create device" });
+  }
+});
+
 export default router;
