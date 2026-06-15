@@ -1,0 +1,314 @@
+openapi: 3.0.0
+info:
+  title: IoT Device Manager API
+  version: 1.0.0
+  description: REST API for managing IoT devices in a smart home environment
+
+servers:
+  - url: http://localhost:4000/api
+
+paths:
+  /devices:
+    get:
+      summary: Get all devices
+      description: Returns a list of all registered IoT devices
+      responses:
+        "200":
+          description: Successfully retrieved all devices
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  count:
+                    type: integer
+                    example: 4
+                  data:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Device"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    post:
+      summary: Register a new device
+      description: Registers a new IoT device in the system
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDevice"
+            examples:
+              camera:
+                summary: Security Camera
+                value:
+                  mac_address: AA:BB:CC:DD:EE:05
+                  name: Side Gate Camera
+                  type: security_camera
+                  ip_address: 192.168.1.55
+                  location: side_gate
+                  status: active
+              sensor:
+                summary: PIR Detector
+                value:
+                  mac_address: AA:BB:CC:DD:EE:06
+                  name: Garage PIR
+                  type: pir_detector
+                  ip_address: 192.168.1.56
+                  location: garage
+                  status: active
+      responses:
+        "201":
+          description: Device successfully registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Device"
+        "400":
+          description: Bad request - missing or invalid fields
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: Conflict - device with this MAC address already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /devices/{id}:
+    get:
+      summary: Get a device by ID
+      description: Returns the details of a specific IoT device
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Device found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Device"
+        "400":
+          description: Invalid device ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    put:
+      summary: Update a device
+      description: Updates the details or status of a specific IoT device
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDevice"
+            examples:
+              updateStatus:
+                summary: Turn a light on
+                value:
+                  status: on
+              updateLocation:
+                summary: Update device location
+                value:
+                  location: back_garden
+                  name: Back Garden Light
+      responses:
+        "200":
+          description: Device successfully updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: "#/components/schemas/Device"
+        "400":
+          description: Bad request - invalid ID or no fields provided
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+    delete:
+      summary: Delete a device
+      description: Removes a specific IoT device from the system
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        "200":
+          description: Device successfully deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Device 1 deleted successfully
+        "400":
+          description: Invalid device ID
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Device not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  schemas:
+    Device:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        mac_address:
+          type: string
+          example: AA:BB:CC:DD:EE:01
+        name:
+          type: string
+          example: Front Door Camera
+        type:
+          type: string
+          enum: [security_camera, sensor, pir_detector, security_light]
+          example: security_camera
+        ip_address:
+          type: string
+          example: 192.168.1.50
+        location:
+          type: string
+          example: entrance
+        status:
+          type: string
+          enum: [active, inactive, on, off]
+          example: active
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    CreateDevice:
+      type: object
+      required: [mac_address, name, type, location]
+      properties:
+        mac_address:
+          type: string
+          example: AA:BB:CC:DD:EE:05
+        name:
+          type: string
+          example: Garden Sensor
+        type:
+          type: string
+          enum: [security_camera, sensor, pir_detector, security_light]
+          example: sensor
+        ip_address:
+          type: string
+          example: 192.168.1.55
+        location:
+          type: string
+          example: garden
+        status:
+          type: string
+          enum: [active, inactive, on, off]
+          default: active
+
+    UpdateDevice:
+      type: object
+      properties:
+        name:
+          type: string
+          example: Updated Camera Name
+        type:
+          type: string
+          enum: [security_camera, sensor, pir_detector, security_light]
+        ip_address:
+          type: string
+          example: 192.168.1.60
+        location:
+          type: string
+          example: front_garden
+        status:
+          type: string
+          enum: [active, inactive, on, off]
+          example: on
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Device not found
