@@ -1,0 +1,95 @@
+
+body {
+  background-color: #0f172a;
+  color: #f8fafc;
+  font-family: 'Inter', -apple-system, sans-serif;
+  margin: 0;
+  padding: 2rem;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+
+h1 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: #ced7e4;
+}
+
+.table-container {
+  background-color: #1e293b;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+}
+
+.device-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.device-table th {
+  padding: 1rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #ced7e4;
+  border-bottom: 1px solid #334155;
+}
+
+.device-table td {
+  padding: 1.25rem 1rem;
+  border-bottom: 1px solid #334155;
+  font-size: 0.9rem;
+}
+
+.device-table tr:last-child td {
+  border-bottom: none;
+}
+
+.device-table tr:hover {
+  background-color: #33415544;
+}
+
+.device-id-cell {
+  font-weight: 500;
+  color: #cbd5e1;
+}
+
+.secondary-text {
+  color: #dee5ee;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  text-align: center;
+  min-width: 60px;
+}
+
+
+.status-pill.active, 
+.status-pill.on {
+  background-color: #188f00;
+  color: #ffffff;
+}
+
+.status-pill.inactive, 
+.status-pill.off {
+  background-color: #8f0000;
+  color: #ffffff;
+}
