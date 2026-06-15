@@ -1,0 +1,16 @@
+{
+  "name": "api",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "dev": "npx tsx index.ts",
+    "start": "npx tsx index.ts"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
