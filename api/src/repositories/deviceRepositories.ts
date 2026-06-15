@@ -7,3 +7,8 @@ export const findAll = async (): Promise<Device[]> => {
   );
   return result.rows;
 };
+
+export const findOne = async (id: number): Promise<Device[]> => {
+  const result = await pool.query("SELECT * FROM devices WHERE id = $1", [id]);
+  return result.rows[0] ?? null;
+};
