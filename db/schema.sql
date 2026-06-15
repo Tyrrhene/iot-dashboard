@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS devices (
     type VARCHAR(100) NOT NULL,
     ip_address VARCHAR(15),
     location VARCHAR(255),
-    status VARCHAR(50) DEFAULT 'active',
+    status VARCHAR(50) DEFAULT 'off',
     created_at TIMESTAMP DEFAULT NOW(),
     updated_at TIMESTAMP DEFAULT NOW()
 );
