@@ -92,4 +92,61 @@ router.post("/", async (req: Request, res: Response) => {
   }
 });
 
+router.put("/:id", async (req: Request, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!isValidId(id)) {
+      res.status(400).json({ message: "Invalid device ID" });
+      return;
+    }
+
+    if (Object.keys(req.body).length === 0) {
+      res.status(400).json({ message: "No fields provided to update" });
+      return;
+    }
+
+    const validStatuses = ["active", "inactive", "on", "off"];
+    if (req.body.status && !validStatuses.includes(req.body.status)) {
+      res.status(400).json({
+        message: `Status must be one of: ${validStatuses.join(", ")}`,
+      });
+      return;
+    }
+
+    const device = await deviceService.updateDevice(id, req.body);
+
+    if (!device) {
+      res.status(404).json({ message: `Device ${id} not found` });
+      return;
+    }
+
+    res.status(200).json({ data: device });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to update device" });
+  }
+});
+
+router.delete("/:id", async (req: Request, res: Response) => {
+  try {
+    const id = Number(req.params.id);
+
+    if (!isValidId(id)) {
+      res.status(400).json({ message: "Invalid device ID" });
+      return;
+    }
+
+    const device = await deviceService.getDevice(id);
+    if (!device) {
+      res.status(404).json({ message: `Device ${id} not found` });
+      return;
+    }
+
+    await deviceService.deleteDevice(id);
+    res.status(200).json({ message: `Device ${id} deleted successfully` });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to delete device" });
+  }
+});
+
 export default router;
